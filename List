@@ -1,0 +1,30 @@
+(1) Simple price reversion
+
+(high + low)/2 - close
+Parameters – Top 3000 stocks, market neutralization
+Idea – This is a super simple mean reversion idea! If the price went down at the end of the day compared to the average price, then buy the stock tomorrow.
+Performance – 1.80 Sharpe, 51% Turnover, 17% Annual Returns, 1.03 Fitness
+
+(2) Complicated price reversion
+
+rel_days_since_max = rank(ts_arg_max(close, 30));
+decline_pct = (vwap - close) / close;
+decline_pct / min( ts_decay_linear(rel_days_since_max, 1), 0.15)
+Parameters – Top 200 stocks, market neutralization
+Idea – Focus the simple price reversion strategy on stocks which have recently peaked. Note that vwap is the volume-weighted average price, a more accurate measure of the average price. I used percentages to more fairly compare stocks and clamped the denominator at 0.15 to avoid overweighting just a few stocks.
+Performance – 1.58 Sharpe, 49% Turnover, 23% Annual Returns, 1.09 Fitness
+
+(3) Short overpriced companies
+
+-ts_zscore(enterprise_value/ebitda, 63)
+Parameters – Top 3000 stocks, industry neutralization
+Idea – Short stocks with rising valuations above their earnings, compares to others within their industry. I rank the companies with a 63-day (single quarter) lookback to account for the most recent and prior reports.
+Performance – 2.00 Sharpe, 25% Turnover, 10% Annual Returns, 1.26 Fitness
+
+(4) Hot news with reversion
+
+avg_news = vec_avg(nws12_afterhsz_sl);
+rank(ts_sum(avg_news, 60)) > 0.5 ? 1 : rank(-ts_delta(close, 2))
+Parameters – Top 3000 stocks, subindustry neutralization
+Idea – Buy stocks that are relatively newsworthy compared to peers within their subindustry. For the less newsworthy stocks, use a simple price reversion strategy. This mixes momentum (based on news) with reversion.
+Performance – 1.84 Sharpe, 9% Turnover, 4.29% Annual Returns, 1.08 Fitness
