@@ -1,2 +1,2 @@
 # World-Quant-Brain-Alphas
-A list of working alphas for world quant brain championship.
+A list of working alphas for World quant brain championship.
